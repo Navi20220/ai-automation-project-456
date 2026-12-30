@@ -1,0 +1,472 @@
+{
+  "name": "Обработка заявки",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "id": "e426549a-ef79-45e5-a991-99e97f5f6432",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "take",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1ec263f1-fb08-4935-b1b4-062a4b51df88"
+    },
+    {
+      "name": "Найти заявку",
+      "id": "4e73bc95-e96e-4f20-9984-27202f2e2f85",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Kt5Rt0nbflt2Eelm",
+          "cachedResultName": "Заявки"
+        },
+        "operation": "get",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ /^[1-9][0-9]{0,14}$/.test(String($json.body?.id ?? \"\")) ? Number($json.body.id) : -1 }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "position": [
+        230,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Заявка найдена",
+      "id": "cb3a8a5c-37b6-44aa-bcba-6e94553528f7",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9d03abf0-e819-4f5a-b126-10eeb3483ee5",
+              "leftValue": "={{ $json.id != null }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "name": "Ещё не взята",
+      "id": "e1812277-87bd-42fa-8093-b9b9d4e6378f",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a8f32b6c-7ea0-4d72-b827-b1d83cbddf14",
+              "leftValue": "={{ !$json.status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        700,
+        -100
+      ]
+    },
+    {
+      "name": "Взять в работу",
+      "id": "275fa77c-e25e-4075-8275-e30cfedcd352",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Kt5Rt0nbflt2Eelm",
+          "cachedResultName": "Заявки"
+        },
+        "operation": "update",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "={{ $json.status }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "processed",
+            "processed_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "utm_source",
+              "displayName": "utm_source",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "utm_medium",
+              "displayName": "utm_medium",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "utm_campaign",
+              "displayName": "utm_campaign",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "client_id",
+              "displayName": "client_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminded_at",
+              "displayName": "reminded_at",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interest",
+              "displayName": "interest",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "direction",
+              "displayName": "direction",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "preferred_time",
+              "displayName": "preferred_time",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        950,
+        -220
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Строка обновлена",
+      "id": "180ac6e8-804f-4391-8be7-d383a51d1e35",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d811a198-2ef7-4737-a45a-84ccaed36126",
+              "leftValue": "={{ $json.status === 'processed' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1190,
+        -220
+      ]
+    },
+    {
+      "name": "Ответ 200",
+      "id": "8748f4f0-8c31-4ab0-bbec-6c4d6d62c5b4",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "position": [
+        1440,
+        -320
+      ]
+    },
+    {
+      "name": "Ответ 409",
+      "id": "bf10c822-35c3-4cf3-956b-73820201674e",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\":\"already_processed\"}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "position": [
+        1440,
+        40
+      ]
+    },
+    {
+      "name": "Ответ 404",
+      "id": "64c5903d-ed58-4b11-b236-bd973eb1a584",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\":\"not_found\"}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "position": [
+        700,
+        170
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Найти заявку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Найти заявку": {
+      "main": [
+        [
+          {
+            "node": "Заявка найдена",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Заявка найдена": {
+      "main": [
+        [
+          {
+            "node": "Ещё не взята",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ответ 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ещё не взята": {
+      "main": [
+        [
+          {
+            "node": "Взять в работу",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ответ 409",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Взять в работу": {
+      "main": [
+        [
+          {
+            "node": "Строка обновлена",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Строка обновлена": {
+      "main": [
+        [
+          {
+            "node": "Ответ 200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ответ 409",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
