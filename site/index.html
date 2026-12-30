@@ -19,6 +19,9 @@
     <!-- /Yandex.Metrika counter -->
     <!-- Контейнер Тег Менеджера -->
     <link rel="stylesheet" href="style.css" />
+    <style>
+      #lead-form [aria-invalid="true"] { outline: 2px solid #c12a34; }
+    </style>
   </head>
   <body>
     <header class="header">
@@ -107,6 +110,10 @@
           <h2>Запись в клуб</h2>
           <p>Оставьте заявку, и менеджер перезвонит вам в течение часа.</p>
           <form id="lead-form" class="form" novalidate>
+            <input type="hidden" name="utm_source" />
+            <input type="hidden" name="utm_medium" />
+            <input type="hidden" name="utm_campaign" />
+            <input type="hidden" name="client_id" />
             <label>
               Имя
               <input name="name" type="text" autocomplete="name" required />
