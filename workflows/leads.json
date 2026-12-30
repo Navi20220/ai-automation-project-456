@@ -1,0 +1,88 @@
+{
+  "name": "Заявки",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "id": "c100a70d-5c65-47da-a3fa-d4900d83a105",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2d383046-94bc-4771-a9ff-1add8639674e"
+    },
+    {
+      "name": "Все заявки",
+      "id": "728afc05-a3e8-4f21-91d0-1d555c53f5bf",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Kt5Rt0nbflt2Eelm",
+          "cachedResultName": "Заявки"
+        },
+        "operation": "get",
+        "returnAll": true,
+        "options": {}
+      },
+      "position": [
+        240,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Список заявок",
+      "id": "c5ac5a1c-f268-467f-ab11-94ae96c3304c",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $input.all().map(item => item.json).filter(row => row.id != null) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "position": [
+        500,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Все заявки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Все заявки": {
+      "main": [
+        [
+          {
+            "node": "Список заявок",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
