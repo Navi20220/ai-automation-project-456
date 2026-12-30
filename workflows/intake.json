@@ -1,0 +1,296 @@
+{
+  "name": "Приём заявки",
+  "nodes": [
+    {
+      "id": "0416c0a3-9e40-4b5a-9a69-e3b34a4435ab",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9cec8baf-05ab-4ec0-8627-8cf7e89e5dec"
+    },
+    {
+      "id": "e5fe6a03-4f77-4856-83f5-6007cf811757",
+      "name": "Проверка",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? {};\nconst field = key => typeof body[key] === 'string' ? body[key].trim() : '';\nconst name = field('name');\nconst phone = field('phone');\nconst errors = [];\nif (!name) errors.push('name');\nif (phone.replace(/\\D/g, '').length < 10 || /[^\\d\\s()+-]/.test(phone)) errors.push('phone');\nreturn [{ json: { name, phone, errors, comment: field('comment'), utm_source: field('utm_source'), utm_medium: field('utm_medium'), utm_campaign: field('utm_campaign'), client_id: field('client_id'), created_at: new Date().toISOString(), status: '' } }];"
+      },
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "id": "762f8214-b4d7-40af-af56-e404d2252050",
+      "name": "Данные верны",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "24fc9ece-3efa-420e-adc8-d98619830784",
+              "leftValue": "={{ $json.errors.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "id": "c6f6f981-eb14-43b1-a5d8-7bc924cf893b",
+      "name": "Добавить заявку",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Kt5Rt0nbflt2Eelm",
+          "cachedResultName": "Заявки"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "phone": "={{ $json.phone }}",
+            "comment": "={{ $json.comment }}",
+            "utm_source": "={{ $json.utm_source }}",
+            "utm_medium": "={{ $json.utm_medium }}",
+            "utm_campaign": "={{ $json.utm_campaign }}",
+            "client_id": "={{ $json.client_id }}",
+            "created_at": "={{ $json.created_at }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "utm_source",
+              "displayName": "utm_source",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "utm_medium",
+              "displayName": "utm_medium",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "utm_campaign",
+              "displayName": "utm_campaign",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "client_id",
+              "displayName": "client_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminded_at",
+              "displayName": "reminded_at",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "position": [
+        720,
+        -120
+      ]
+    },
+    {
+      "id": "47f5db16-53b0-4997-911f-9b205822c7d0",
+      "name": "Ответ 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "position": [
+        960,
+        -120
+      ]
+    },
+    {
+      "id": "521255cd-9041-43df-b988-6a13ae348dbd",
+      "name": "Ответ 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { errors: $json.errors } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "position": [
+        720,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Проверка",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверка": {
+      "main": [
+        [
+          {
+            "node": "Данные верны",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Данные верны": {
+      "main": [
+        [
+          {
+            "node": "Добавить заявку",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ответ 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Добавить заявку": {
+      "main": [
+        [
+          {
+            "node": "Ответ 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
