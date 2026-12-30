@@ -10,7 +10,9 @@
         "httpMethod": "POST",
         "path": "intake",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "https://navi20220.github.io"
+        }
       },
       "position": [
         0,
