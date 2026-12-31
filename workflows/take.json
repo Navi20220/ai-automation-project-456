@@ -375,6 +375,70 @@
         700,
         170
       ]
+    },
+    {
+      "name": "Подготовить конверсию",
+      "id": "60b5e3ae-a639-48c7-8fd1-1b4e10861680",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const row = $input.first().json;\nconst clientId = String(row.client_id ?? '').trim();\nconst time = Math.floor(Date.parse(row.processed_at) / 1000);\nif (!/^\\d+$/.test(clientId) || !Number.isFinite(time)) return [];\nreturn [{ json: { ClientId: clientId, Target: 'lead_processed', DateTime: time } }];"
+      },
+      "position": [
+        1680,
+        -320
+      ]
+    },
+    {
+      "name": "Конверсия CSV",
+      "id": "60b5e3ae-a639-48c7-8fd1-1b4e10861900",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "conversion.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1900,
+        -320
+      ]
+    },
+    {
+      "name": "Загрузить конверсию",
+      "id": "60b5e3ae-a639-48c7-8fd1-1b4e10862120",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-metrika.yandex.net/management/v1/counter/116346870/offline_conversions/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "position": [
+        2120,
+        -320
+      ]
     }
   ],
   "connections": {
@@ -459,6 +523,39 @@
         [
           {
             "node": "Ответ 409",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ответ 200": {
+      "main": [
+        [
+          {
+            "node": "Подготовить конверсию",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подготовить конверсию": {
+      "main": [
+        [
+          {
+            "node": "Конверсия CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Конверсия CSV": {
+      "main": [
+        [
+          {
+            "node": "Загрузить конверсию",
             "type": "main",
             "index": 0
           }
