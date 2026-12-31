@@ -438,7 +438,13 @@
       "position": [
         2120,
         -320
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2cIVS2XS9W0DFD2q",
+          "name": "Пульс — Метрика"
+        }
+      }
     }
   ],
   "connections": {
