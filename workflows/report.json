@@ -1,0 +1,144 @@
+{
+  "name": "Отчёт",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "report",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "id": "492ac580-03e9-4bf7-9599-d507a3553187",
+      "webhookId": "c7c40ee1-900b-4384-8e2c-c8293d1a9171"
+    },
+    {
+      "name": "Визиты",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://api-metrika.yandex.net/stat/v1/data?ids=116346870&metrics=ym:s:visits&dimensions=ym:s:UTMSource&date1=6daysAgo&date2=today&include_undefined=true&limit=100000",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "position": [
+        240,
+        0
+      ],
+      "id": "9f1fe6b2-0d46-493c-9e5b-64c467b367c3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2cIVS2XS9W0DFD2q",
+          "name": "Пульс — Метрика"
+        }
+      }
+    },
+    {
+      "name": "Все заявки",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Kt5Rt0nbflt2Eelm",
+          "cachedResultName": "Заявки"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "id": "cff0d616-6b57-4576-97d5-f6a0bd108392",
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Свести по источникам",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const now = $now.setZone('Europe/Moscow').startOf('day');\nconst start = now.minus({days: 6}).toMillis();\nconst end = now.plus({days: 1}).toMillis();\nconst groups = new Map();\nfunction group(value) {\n  const source = value?.trim() || 'без метки';\n  if (!groups.has(source)) groups.set(source, {source, visits: 0, leads: 0, processed: 0});\n  return groups.get(source);\n}\nconst stats = $('Визиты').first().json;\nfor (const item of stats.data) {\n  group(item.dimensions[0]?.name).visits += item.metrics[0];\n}\nconst unassigned = stats.totals[0] - stats.data.reduce((sum, item) => sum + item.metrics[0], 0);\nif (unassigned > 0) group('').visits += unassigned;\nfor (const {json: lead} of $input.all()) {\n  const date = Date.parse(lead.created_at);\n  if (!(date >= start && date < end)) continue;\n  const row = group(lead.utm_source);\n  row.leads++;\n  if (lead.status === 'processed') row.processed++;\n}\nconst rows = [...groups.values()].sort((a,b) => b.visits - a.visits);\nconst total = {source: 'итого', visits: 0, leads: 0, processed: 0};\nfor (const row of rows) {\n  for (const key of ['visits','leads','processed']) total[key] += row[key];\n}\nrows.push(total);\nfor (const row of rows) {\n  row.conversion = row.visits ? (100 * row.leads / row.visits).toFixed(1).replace('.', ',') + '%' : '—';\n}\nreturn [{json: {rows}}];"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "id": "f3a5dbea-7920-4482-9052-089922954667"
+    },
+    {
+      "name": "Вернуть отчёт",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "position": [
+        960,
+        0
+      ],
+      "id": "0b05c6f6-5c7d-4190-9dab-aa68e71499f9"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Визиты",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Визиты": {
+      "main": [
+        [
+          {
+            "node": "Все заявки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Все заявки": {
+      "main": [
+        [
+          {
+            "node": "Свести по источникам",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Свести по источникам": {
+      "main": [
+        [
+          {
+            "node": "Вернуть отчёт",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow"
+  }
+}
